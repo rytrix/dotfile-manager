@@ -286,7 +286,14 @@ fn symlink_or_replace(src: &str, dst: &str, dry_run: bool) -> std::io::Result<()
             }
         };
 
-        if parent_path.is_dir() == false && parent_path.is_file() == false {
+        if parent_path.is_file() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "parent is a file, not a directory",
+            ));
+        }
+
+        if parent_path.is_dir() == false {
             std::fs::create_dir_all(parent_path)?;
         }
 
@@ -371,7 +378,11 @@ mod tests {
 
     #[test]
     fn test_symlink_2() {
-        let result = symlink_or_replace("tests/symlink_ex", "tests/makedirectory/symlink_link", false);
+        let result = symlink_or_replace(
+            "tests/symlink_ex",
+            "tests/makedirectory/symlink_link",
+            false,
+        );
 
         std::fs::remove_file("tests/makedirectory/symlink_link").unwrap();
         std::fs::remove_dir("tests/makedirectory").unwrap();
@@ -423,5 +434,15 @@ mod tests {
         assert_eq!(path.display().to_string(), actual);
 
         std::fs::remove_dir("~tests/").unwrap();
+    }
+
+    #[test]
+    fn test_parent_file() {
+        let result = symlink_or_replace("tests/src/1", "tests/dst/1/ex", false);
+        if !result.is_err() {
+            panic!(
+                "Failed to throw error for symlink_or_replace when a parent directory is a file"
+            );
+        }
     }
 }
