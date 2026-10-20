@@ -1,6 +1,0 @@
-title = "ryan's dots"
-src_dir = "tests/src"
-dst_dir = "tests/dst"
-
-[config]
-1 = "1"
